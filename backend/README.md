@@ -94,7 +94,7 @@ Set these in `backend/.env` locally, or in your hosting platform's settings in p
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy database URL | `sqlite:///./jobtrack.db` |
 | `CORS_ORIGINS` | Comma-separated front-end origins allowed to call the API, no trailing slash | `http://localhost:5173` |
-| `LLM_API_KEY` | Anthropic API key. When set, `/ai/follow-up` asks Claude to write the draft | unset |
+| `LLM_API_KEY` | Google Gemini API key. When set, `/ai/follow-up` asks Gemini to write the draft | unset |
 
 **PostgreSQL (for example Neon):**
 
@@ -102,7 +102,7 @@ Set these in `backend/.env` locally, or in your hosting platform's settings in p
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
 ```
 
-**AI follow-up drafts:** without `LLM_API_KEY`, `POST /ai/follow-up` returns a template draft with `"source": "template"`. With a key, it calls Claude and returns `"source": "llm"`. If the call fails for any reason, it falls back to the template, so the endpoint never returns a 500 because of the AI provider. The key is used only on the server and is never sent to the browser.
+**AI follow-up drafts:** without `LLM_API_KEY`, `POST /ai/follow-up` returns a template draft with `"source": "template"`. With a key, it calls Google Gemini (with a 20-second timeout) and returns `"source": "llm"`. If the call fails for any reason, it falls back to the template, so the endpoint never returns a 500 because of the AI provider. The key is used only on the server and is never sent to the browser.
 
 ## API endpoints
 
@@ -147,7 +147,7 @@ backend/
 │   ├── schemas.py     # Pydantic request/response models and validation
 │   ├── database.py    # Engine and session, reads DATABASE_URL
 │   ├── seed_data.py   # Seed data and the one-time seed loader
-│   └── ai.py          # Follow-up draft: Claude call with template fallback
+│   └── ai.py          # Follow-up draft: Gemini call with template fallback
 ├── tests/
 │   └── test_api.py    # Pytest suite (TestClient, separate test database)
 ├── pytest.ini

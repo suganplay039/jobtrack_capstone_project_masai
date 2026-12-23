@@ -10,7 +10,8 @@ from app.models import Application
 
 logger = logging.getLogger(__name__)
 
-LLM_MODEL = "claude-opus-5-5"
+LLM_MODEL = "gemini-3.5-flash-lite"  # Google Gemini API model id; fast enough for the timeout
+LLM_TIMEOUT_MS = 20_000  # google-genai timeouts are in milliseconds
 
 
 def format_date(d) -> str:
@@ -35,11 +36,15 @@ def template_draft(app: Application, tone: str) -> str:
 
 
 def llm_draft(app: Application, tone: str, api_key: str) -> Optional[str]:
-    """Ask Claude for a draft. Returns None on any failure so the caller can fall back."""
+    """Ask Gemini for a draft. Returns None on any failure so the caller can fall back."""
     try:
-        import anthropic
+        from google import genai
+        from google.genai import types
 
-        client = anthropic.Anthropic(api_key=api_key, timeout=30.0, max_retries=1)
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=LLM_TIMEOUT_MS),
+        )
         prompt = (
             "Write a short follow-up email from a fresher to a company about a job application.\n"
             f"Company: {app.company.name}\n"
@@ -50,20 +55,12 @@ def llm_draft(app: Application, tone: str, api_key: str) -> Optional[str]:
             "Sign off with the placeholder [Your name]. "
             "Return only the email body, with no subject line and no commentary."
         )
-        response = client.beta.messages.create(
-            model=LLM_MODEL,
-            max_tokens=4000,
-            output_config={"effort": "low"},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            messages=[{"role": "user", "content": prompt}],
-        )
-        if response.stop_reason == "refusal":
-            return None
-        text = "".join(b.text for b in response.content if b.type == "text").strip()
+        response = client.models.generate_content(model=LLM_MODEL, contents=prompt)
+        text = (response.text or "").strip()
         return text or None
-    except Exception:  # never let the provider cause a 500
-        logger.exception("LLM follow-up draft failed; using template")
+    except Exception as exc:  # never let the provider cause a 500
+        # Log only the error type: messages or tracebacks could carry request details.
+        logger.warning("LLM follow-up draft failed (%s); using template", type(exc).__name__)
         return None
 
 

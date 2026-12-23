@@ -1,6 +1,6 @@
 # JobTrack: A Placement Application Tracker
 
-JobTrack is a web app for students in placement season. You record every job application, move it through its stages (applied, interviewing, offer, rejected), see a dashboard summary, and get a ready-to-send follow-up email draft. A React front end talks to a FastAPI back end that stores data in SQLite locally and PostgreSQL (Neon) in production. The follow-up draft comes from an LLM (Claude) when an API key is set on the server, and from a built-in template otherwise. All data in the app is synthetic; salaries are in LPA (lakhs per annum, INR).
+JobTrack is a web app for students in placement season. You record every job application, move it through its stages (applied, interviewing, offer, rejected), see a dashboard summary, and get a ready-to-send follow-up email draft. A React front end talks to a FastAPI back end that stores data in SQLite locally and PostgreSQL (Neon) in production. The follow-up draft comes from an LLM (Google Gemini) when an API key is set on the server, and from a built-in template otherwise. All data in the app is synthetic; salaries are in LPA (lakhs per annum, INR).
 
 - **Live app:** <https://jobtrack-capstone-project-masai.vercel.app>
 - **Live API:** <https://jobtrack-capstone-project-masai.onrender.com/> (interactive docs at [`/docs`](https://jobtrack-capstone-project-masai.onrender.com/docs))
@@ -10,7 +10,7 @@ JobTrack is a web app for students in placement season. You record every job app
 - **Front end:** React 19, Vite, Tailwind CSS v4, React Router, `fetch`
 - **Back end:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.x
 - **Database:** SQLite locally, PostgreSQL on Neon in production (switched by `DATABASE_URL`)
-- **AI:** Anthropic Claude through the `anthropic` Python SDK, called only from the back end, with a template fallback
+- **AI:** Google Gemini through the `google-genai` Python SDK, called only from the back end, with a template fallback
 - **Tests:** Pytest with FastAPI's `TestClient`
 - **Delivery:** Git and GitHub, Docker, GitHub Actions, Render (API), Vercel (front end)
 
@@ -37,7 +37,7 @@ The API runs at <http://localhost:8000> (docs at <http://localhost:8000/docs>). 
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy database URL | `sqlite:///./jobtrack.db` |
 | `CORS_ORIGINS` | Comma-separated front-end origins allowed to call the API, no trailing slash | `http://localhost:5173` |
-| `LLM_API_KEY` | Anthropic API key. When set, `/ai/follow-up` asks Claude for the draft; when empty, it returns the template | unset |
+| `LLM_API_KEY` | Google Gemini API key. When set, `/ai/follow-up` asks Gemini for the draft; when empty, it returns the template | unset |
 
 ### Front end
 
